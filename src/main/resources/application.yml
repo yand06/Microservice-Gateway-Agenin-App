@@ -1,0 +1,119 @@
+#APPLICATION NAME
+spring:
+  thymeleaf:
+    check-template-location : false
+  jpa:
+    properties:
+      hibernate:
+        globally_quoted_identifiers: true
+    hibernate:
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+  main:
+    allow-bean-definition-overriding: true
+    web-application-type: reactive
+  application:
+    name: GATEWAY_AGENIN
+    version: 1.0.0
+  banner:
+    location: classpath:/banner-text.txt
+  dataSource:
+    url: jdbc:postgresql://${AGENIN_DB_HOST}:${AGENIN_DB_PORT}/${AGENIN_DB_NAME}
+    username: ${AGENIN_DB_USERNAME}
+    password: ${AGENIN_DB_PASSWORD}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            ssl:
+              use-insecure-trust-manager: true
+            connect-timeout: 3000
+            response-timeout: 40s
+            pool:
+              type: fixed
+              max-connections: 100
+              acquire-timeout: 1000
+              max-idle-time: 60s
+            max-header-size: 2564004
+            max-initial-line-length: 4096
+          global-cors:
+            cors-configurations:
+              '[/**]':
+                          allowedOrigins:
+                            - 'http://localhost:3000'
+                          allowedMethods:
+                            - 'GET'
+                            - 'POST'
+                            - 'PUT'
+                            - 'DELETE'
+                            - 'OPTIONS'
+                          allowedHeaders:
+                            - 'Content-Type'
+                            - 'Authorization'
+                          allowCredentials: true
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          routes:
+            - id: rest-api-user-service
+              uri: ${REST_API_USER_SERVICE}:${REST_API_USER_SERVICE_PORT}
+              predicates:
+                - Path=/api/v1/user/**
+    compatibility-verifier:
+      enabled: false
+  #KAFKA CONFIGURATION
+  kafka:
+    client-id: consumer-jdt16-agenin-consumer-group-1
+    consumer:
+      enable-auto-commit: true
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        spring:
+          deserializer:
+            key:
+              delegate:
+                class: org.springframework.kafka.common.serialization.StringDeserializer
+            value:
+              delegate:
+                class: org.springframework.kafka.common.serialization.StringDeserializer
+          #KAFKA TRUSTED PACKAGES FOR JSON DESERIALIZATION AND DEFAULT VALUE TYPE
+          json:
+            trusted:
+              packages: "*"
+            value:
+              default-type: com.jdt16.agenin.transaction.dto.response.RestApiResponse
+#LOGGING
+logging:
+  level:
+    org:
+      springframework:
+        kafka: INFO
+        listener:
+          container: INFO
+      apache:
+        kafka: INFO
+        clients:
+          consumer: INFO
+#REQUEST TOPIC
+request-topic:
+  create-transaction-topic: create-transaction-po
+request-reply-topic:
+  create-transaction-topic: create-transaction-co
+#KAFKA
+connector:
+  environment: ${AGENIN_CONNECTOR_KFK_ENV}
+kafka:
+  bootstrap-servers: ${AGENIN_BOOTSTRAP_KFK_SERVER}
+  consumer-group: ${AGENIN_CONSUMER_GROUP}
+service:
+  rest-api-user-service:
+    url: ${REST_API_USER_SERVICE}:${REST_API_USER_SERVICE_PORT}
+  rest-api-transaction-service:
+    url: ${REST_API_TRANSACTION_SERVICE}:${REST_API_TRANSACTION_SERVICE_PORT}
+
+server:
+  port: 8989
