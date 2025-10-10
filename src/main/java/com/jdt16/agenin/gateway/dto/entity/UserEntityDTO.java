@@ -26,11 +26,14 @@ public class UserEntityDTO {
     @Column(name = ColumnNameEntityUtility.COLUMN_USERS_ID, nullable = false, updatable = false)
     private UUID userEntityDTOId;
 
-    @Column(name = ColumnNameEntityUtility.COLUMN_USERS_NAME, nullable = false)
-    private String userEntityDTOName;
+    @Column(name = ColumnNameEntityUtility.COLUMN_USERS_FULLNAME, nullable = false)
+    private String userEntityDTOFullName;
 
     @Column(name = ColumnNameEntityUtility.COLUMN_USERS_EMAIL, nullable = false)
     private String userEntityDTOEmail;
+
+    @Column(name = ColumnNameEntityUtility.COLUMN_USERS_PHONE_NUMBER, nullable = false)
+    private String userEntityDTOPhoneNumber;
 
     @Column(name = ColumnNameEntityUtility.COLUMN_USERS_PASSWORD, nullable = false)
     private String userEntityDTOPassword;
