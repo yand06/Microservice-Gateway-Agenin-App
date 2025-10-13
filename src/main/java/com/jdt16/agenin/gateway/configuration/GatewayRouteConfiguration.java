@@ -8,11 +8,13 @@ import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import reactor.core.publisher.Mono;
 
 
 @Configuration
 @Slf4j
+@CrossOrigin(origins = "http://localhost:5173/")
 public class GatewayRouteConfiguration {
 
     @Value("${service.rest-api-user-service.url}")

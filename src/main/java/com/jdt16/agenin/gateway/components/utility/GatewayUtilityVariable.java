@@ -12,6 +12,6 @@ public class GatewayUtilityVariable {
     public static final String HEADER_NAME_USER_IP = "X-User-IP";
 
     public static final List<String> ALLOWED_ORIGIN = List.of(
-        "http://localhost:3000"
+        "http://localhost:5173"
     );
 }
