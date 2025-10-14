@@ -54,6 +54,5 @@ public class GatewayServerAuthEntryPointJWT implements ServerAuthenticationEntry
                         return Mono.error(new GatewayServerEntryException(e.getMessage()));
                     }
                 });
-
     }
 }

@@ -41,7 +41,7 @@ spring:
             cors-configurations:
               '[/**]':
                           allowedOrigins:
-                            - 'http://localhost:3000'
+                            - 'http://localhost:5173'
                           allowedMethods:
                             - 'GET'
                             - 'POST'
@@ -52,6 +52,8 @@ spring:
                             - 'Content-Type'
                             - 'Authorization'
                           allowCredentials: true
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
           discovery:
             locator:
               enabled: true
