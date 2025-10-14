@@ -77,8 +77,6 @@ public class GatewaySecurityConfiguration {
                                 "/api/v1/user/login",
                                 "/api/v1/user/create",
                                 "/api/v1/user/transaction/create"
-//                                "/api/v1/user/change-password",
-//                                "/api/v1/user/change-email"
                         )
                 ).csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(ex -> ex.anyExchange().permitAll())
@@ -101,6 +99,7 @@ public class GatewaySecurityConfiguration {
                         .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 //                        .pathMatchers("/api/v1/user/create").authenticated()
                         .pathMatchers("/api/v1/user/profile").authenticated()
+                        .pathMatchers("/api/v1/user/downline/{referral-code}").authenticated()
                         .anyExchange().authenticated()
                 )
                 .addFilterAfter(new GatewayOauthWebFilter(objectMapper, gatewayJWTUtility),
