@@ -62,6 +62,10 @@ spring:
               uri: ${REST_API_USER_SERVICE}:${REST_API_USER_SERVICE_PORT}
               predicates:
                 - Path=/api/v1/user/**
+            - id: rest-api-transaction-service
+              uri: ${REST_API_TRANSACTION_SERVICE}:${REST_API_TRANSACTION_SERVICE_PORT}
+              predicates:
+                - Path=/api/v1/transaction/**
     compatibility-verifier:
       enabled: false
   #KAFKA CONFIGURATION

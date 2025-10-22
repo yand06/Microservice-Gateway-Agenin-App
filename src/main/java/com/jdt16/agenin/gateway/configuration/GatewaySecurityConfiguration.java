@@ -75,8 +75,7 @@ public class GatewaySecurityConfiguration {
                 .securityMatcher(
                         ServerWebExchangeMatchers.pathMatchers(
                                 "/api/v1/user/login",
-                                "/api/v1/user/create",
-                                "/api/v1/user/transaction/create"
+                                "/api/v1/user/create"
                         )
                 ).csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(ex -> ex.anyExchange().permitAll())
@@ -97,9 +96,15 @@ public class GatewaySecurityConfiguration {
                 .securityContextRepository(new WebSessionServerSecurityContextRepository())
                 .authorizeExchange(ex -> ex
                         .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-//                        .pathMatchers("/api/v1/user/create").authenticated()
                         .pathMatchers("/api/v1/user/profile").authenticated()
-                        .pathMatchers("/api/v1/user/downline/{referral-code}").authenticated()
+                        .pathMatchers("/api/v1/user/downlines").authenticated()
+                        .pathMatchers("/api/v1/user/referral-code").authenticated()
+                        .pathMatchers("/api/v1/user/update-commissions").authenticated()
+                        .pathMatchers("/api/v1/transaction/mock-open-bank-account").authenticated()
+                        .pathMatchers("/api/v1/transaction/balance-and-wallet").authenticated()
+                        .pathMatchers("/api/v1/transaction/products").authenticated()
+                        .pathMatchers("/api/v1/transaction/customers").authenticated()
+                        .pathMatchers("/api/v1/transaction/transfer-to-wallet").authenticated()
                         .anyExchange().authenticated()
                 )
                 .addFilterAfter(new GatewayOauthWebFilter(objectMapper, gatewayJWTUtility),
