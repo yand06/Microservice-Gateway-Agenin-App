@@ -3,10 +3,13 @@ package com.jdt16.agenin.gateway.components.webfilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jdt16.agenin.gateway.components.utility.GatewayJWTUtility;
 import com.nimbusds.jwt.JWTClaimsSet;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
+import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.Ordered;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
@@ -16,6 +19,10 @@ import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Date;
 
 import static com.jdt16.agenin.gateway.components.utility.GatewayUtilityVariable.HEADER_AUTHORIZATION_NAME_TOKEN;
 import static com.jdt16.agenin.gateway.components.utility.GatewayUtilityVariable.HEADER_NAME_USER_ID;
@@ -33,8 +40,8 @@ public class GatewayOauthWebFilter implements WebFilter, Ordered {
         return -1;
     }
 
-    @Override
-    public Mono<Void> filter(@NotNull ServerWebExchange exchange, @NotNull WebFilterChain chain) {
+    @Override @NonNull
+    public Mono<Void> filter(@NonNull ServerWebExchange exchange, @NonNull WebFilterChain chain) {
         JWTClaimsSet jwtClaimsSet;
         String URI_PATH = exchange.getRequest().getURI().getPath();
 
@@ -69,6 +76,25 @@ public class GatewayOauthWebFilter implements WebFilter, Ordered {
                 mutatedRequest = builder.build();
                 ServerWebExchange mutatedExchange = exchange.mutate().request(mutatedRequest).build();
 
+                if (isTokenExpired(jwtClaimsSet)) {
+                    exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
+                    exchange.getResponse().getHeaders().setContentType(MediaType.APPLICATION_JSON);
+                    class ErrorResponse {}
+                    ErrorResponse errorResponse = new ErrorResponse();
+
+                    byte[] bytes;
+                    try {
+                        bytes = objectMapper.writeValueAsBytes(errorResponse);
+                    } catch (Exception e) {
+                        bytes = ("{\"status\":\"401\",\"message\":\"USER UNAUTHORIZED\",\"result\":null,\"timestamp\":\""
+                                + Instant.now().toString() + "\"}").getBytes(StandardCharsets.UTF_8);
+                    }
+
+                    DataBuffer buffer = exchange.getResponse().bufferFactory().wrap(bytes);
+
+                    return exchange.getResponse().writeWith(Mono.just(buffer));
+                }
+
                 return utilityUserDetails
                         .filter(userDetails -> gatewayJWTUtility.isTokenValid(jwtClaimsSet, userDetails))
                         .flatMap(userDetails ->
@@ -90,4 +116,9 @@ public class GatewayOauthWebFilter implements WebFilter, Ordered {
                         new UsernamePasswordAuthenticationToken(userDetails, userDetails.getPassword(), userDetails.getAuthorities())
                 ));
     }
+
+    boolean isTokenExpired(JWTClaimsSet claimsSet) {
+        return claimsSet.getExpirationTime() == null || claimsSet.getExpirationTime().before(new Date());
+    }
+
 }
